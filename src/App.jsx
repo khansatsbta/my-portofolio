@@ -1,4 +1,4 @@
-import './App.css'
+import { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -11,39 +11,80 @@ import RevealOnScroll from './components/RevealOnScroll';
 import ViewerSurveyModal from './components/ViewerSurveyModal';
 import SurveyStatsModal from './components/SurveyStatsModal';
 
-function App() {
-  return (
-    <div className="app-container">
-      <ViewerSurveyModal />
-      <SurveyStatsModal />
-      <Navbar />
-      <RevealOnScroll width="100%">
-        <Hero />
-      </RevealOnScroll>
-      <RevealOnScroll width="100%">
-        <About />
-      </RevealOnScroll>
-      <RevealOnScroll width="100%">
-        <Experience />
-      </RevealOnScroll>
-      <RevealOnScroll width="100%">
-        <Projects />
-      </RevealOnScroll>
-      <RevealOnScroll width="100%">
-        <Skills />
-      </RevealOnScroll>
-      <RevealOnScroll width="100%">
-        <Education />
-      </RevealOnScroll>
-      <RevealOnScroll width="100%">
-        <Contact />
-      </RevealOnScroll>
+const THEME_STORAGE_KEY = 'khansa_portfolio_theme';
 
-      <footer style={{ textAlign: 'center', padding: '40px', borderTop: '1px solid var(--border-subtle)' }}>
-        <p>© 2026 Khansa Tsabita Maghfirah</p>
-      </footer>
-    </div>
-  )
+function getInitialTheme() {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    return 'light';
+  }
+  return 'light';
 }
 
-export default App
+function App() {
+  const [theme, setTheme] = useState(getInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Storage may be unavailable in private browsing modes.
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
+
+  return (
+    <div className="app-container">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
+      <ViewerSurveyModal />
+      <SurveyStatsModal />
+      <Navbar theme={theme} onToggleTheme={toggleTheme} />
+
+      <main id="main-content" tabIndex={-1}>
+        <Hero />
+        <RevealOnScroll>
+          <About />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <Experience />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <Projects />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <Skills />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <Education />
+        </RevealOnScroll>
+        <RevealOnScroll>
+          <Contact />
+        </RevealOnScroll>
+      </main>
+
+      <footer
+        style={{
+          textAlign: 'center',
+          padding: '32px 5%',
+          borderTop: '1px solid var(--border-subtle)',
+          color: 'var(--text-secondary)',
+          fontSize: '0.95rem',
+        }}
+      >
+        <p>© 2027 Khansa Tsabita Maghfirah</p>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
