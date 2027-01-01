@@ -1,6 +1,1 @@
-@import "tailwindcss";
-
-.app-container {
-  min-height: 100vh;
-  position: relative;
-}
+/* Layout shell styles live in src/index.css */

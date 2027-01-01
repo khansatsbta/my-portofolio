@@ -1,28 +1,37 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, useInView, useAnimation } from 'framer-motion';
+import { motion, useInView, useAnimation, useReducedMotion } from 'framer-motion';
 
-const RevealOnScroll = ({ children, width = "100%", delay = 0.25 }) => {
+const RevealOnScroll = ({ children, width = '100%', delay = 0 }) => {
     const ref = useRef(null);
-    const isInView = useInView(ref, { once: true, margin: "-75px" });
+    const prefersReducedMotion = useReducedMotion();
+    const isInView = useInView(ref, { once: true, margin: '-40px' });
     const mainControls = useAnimation();
 
     useEffect(() => {
-        if (isInView) {
-            mainControls.start("visible");
+        if (isInView || prefersReducedMotion) {
+            mainControls.start('visible');
         }
-    }, [isInView, mainControls]);
+    }, [isInView, mainControls, prefersReducedMotion]);
+
+    if (prefersReducedMotion) {
+        return (
+            <div style={{ position: 'relative', width, height: '100%' }}>
+                {children}
+            </div>
+        );
+    }
 
     return (
-        <div ref={ref} style={{ position: "relative", width, height: "100%" }}>
+        <div ref={ref} style={{ position: 'relative', width, height: '100%' }}>
             <motion.div
                 variants={{
-                    hidden: { opacity: 0, y: 75 },
+                    hidden: { opacity: 0, y: 28 },
                     visible: { opacity: 1, y: 0 },
                 }}
                 initial="hidden"
                 animate={mainControls}
-                transition={{ duration: 0.5, delay: delay }}
-                style={{ height: "100%" }}
+                transition={{ duration: 0.35, delay, ease: 'easeOut' }}
+                style={{ height: '100%' }}
             >
                 {children}
             </motion.div>

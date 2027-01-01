@@ -1,154 +1,162 @@
-import React, { useState } from 'react';
-import { TbChevronRight, TbX } from 'react-icons/tb';
+import React, { useEffect, useRef, useState } from 'react';
+import { TbChevronLeft, TbChevronRight, TbX } from 'react-icons/tb';
 import RevealOnScroll from './RevealOnScroll';
-import ProjectVisual from './ProjectVisual';
+import { trapFocus } from '../utils/focusTrap';
 
 const projects = [
     {
         title: 'Autonomous AI Content Pipeline',
-        tech: ['Requests', 'BeautifulSoup', 'Regex', 'LLM', 'Transformers', 'PEFT', 'TRL', 'Streamlit', 'Python', 'WordPress, Linkedin, Instagram API', 'Docker', 'PostgreSQL'],
-        images: ['/project1.png', '/project1-article.png'], // Example of multiple images
-        desc: 'A fully automated system that hunts for news and writes SEO-friendly articles using AI.',
+        featured: true,
+        tech: ['Python', 'Requests', 'BeautifulSoup', 'Regex', 'Qwen LLM', 'Transformers', 'PEFT', 'TRL', 'Streamlit', 'WordPress / LinkedIn / Instagram API', 'Docker', 'PostgreSQL'],
+        images: ['/project1.png', '/project1-article.png'],
+        desc: 'Automated news scraping, fine-tuned LLM drafting, and multi-channel publishing monitored from a Streamlit dashboard.',
         details: [
-            'Built a hands-free pipeline that automatically scrapes the latest news and writes SEO-optimized articles.',
-            'Trained an AI model (Qwen LLM) to write exactly like a human, keeping things readable and engaging.',
-            'Connected the whole setup to automatically publish straight to WordPress, LinkedIn, and Instagram.',
-            'Created a simple Streamlit dashboard to keep an eye on everything.'
+            'Built an end-to-end pipeline that scrapes real-time news and drafts readable, SEO-structured articles.',
+            'Fine-tuned Qwen LLM with PEFT and TRL to match natural editorial writing styles.',
+            'Connected automated publishing workflows to WordPress, LinkedIn, and Instagram APIs.',
+            'Built a Streamlit dashboard to monitor pipeline runs and review published output.'
         ]
     },
     {
         title: 'BNSP Licensing Automation',
         tech: ['JavaScript', 'Node.js', 'Selenium', 'Frontend Injection', 'Automation'],
         image: '/project3.png',
-        desc: 'A clever bot that handles tedious government compliance forms automatically.',
+        desc: 'Browser automation connecting internal records to the BNSP certification portal for form submission and document uploads.',
         details: [
-            'Built a browser bot using JavaScript and Selenium to connect internal databases directly to the BNSP portal.',
-            'Automated the boring stuff: logging in, filling out forms, and uploading documents for certification requests.',
-            'Used some neat frontend tricks to upload documents on sites that didn\'t even have a public API.',
-            'Saved the team countless hours and drastically cut down on typos and manual errors.'
+            'Built a JavaScript and Selenium bot linking internal databases directly to the BNSP portal.',
+            'Automated login, multi-step form entry, and document uploads for certification requests.',
+            'Implemented browser-side DOM injection to handle file uploads on portals without a public API.',
+            'Reduced manual data entry time and submission typos across recurring compliance filings.'
         ]
     },
     {
         title: 'B2B Lead Gen Pipeline',
-        tech: ['Selenium', 'Requests', 'BeautifulSoup', 'Regex', 'Python', 'OCR', 'ThreadPool', 'MySQL', 'Docker'],
+        tech: ['Python', 'Selenium', 'Requests', 'BeautifulSoup', 'Regex', 'OCR', 'ThreadPool', 'MySQL', 'Docker'],
         image: '/project2.png',
-        desc: 'A data pipeline that tracks down B2B leads from university records and social media.',
+        desc: 'Multi-threaded scraping and OCR enrichment pipeline collecting B2B leads from PDDIKTI records and social profiles.',
         details: [
-            'Set up an automated system to scrape university data (PDDIKTI) and build a massive list of B2B leads.',
-            'Used multi-threaded Python to quickly enrich the data with social media intelligence.',
-            'Added AI vision (OCR) to literally read contact info right off of Instagram posts.',
-            'Turned a messy web of data into a clean, actionable database for the marketing team.'
+            'Built an automated scraper targeting university records (PDDIKTI) to compile structured B2B lead lists.',
+            'Used multi-threaded Python workers to enrich records with public social media data.',
+            'Added OCR extraction to parse contact details directly from Instagram post images.',
+            'Stored cleaned and deduplicated records in MySQL for the marketing team.'
         ]
     },
     {
         title: 'Gov Info Retrieval Bot',
-        tech: ['Selenium', 'Requests', 'BeautifulSoup', 'Regex', 'LLM', 'Python', 'ChromaDB', 'Langchain', 'Typescript', 'Docker', 'FastAPI'],
+        tech: ['Python', 'TypeScript', 'Selenium', 'Requests', 'BeautifulSoup', 'ChromaDB', 'LangChain', 'FastAPI', 'Docker'],
         image: '/project_gov_bot.png',
-        desc: 'An AI assistant that makes finding info on messy government websites a breeze.',
+        desc: 'RAG assistant backed by a custom-scraped knowledge base for querying complex public sector websites.',
         details: [
-            'Built an AI agent to tackle the nightmare of navigating complex public sector websites.',
-            'Created a custom knowledge base by scraping the sites and plugging them into a RAG system.',
-            'Now, users can just ask a simple question in chat instead of clicking through endless menus.'
+            'Built a RAG agent to simplify information lookup across deeply nested government websites.',
+            'Scraped and indexed public portal pages into ChromaDB for semantic retrieval.',
+            'Exposed a conversational interface via FastAPI so users can ask direct questions instead of clicking through menus.'
         ]
     },
     {
         title: 'Financial System & AI OCR',
-        tech: ['OCR', 'Python', 'Flask', 'MySQL'],
+        tech: ['Python', 'OCR', 'Flask', 'MySQL'],
         image: '/project_finance_ocr.png',
-        desc: 'A smart finance tool that reads invoices and watches the budget in real-time.',
+        desc: 'Real-time budget tracking system using AI OCR to parse invoices and alert finance teams on overspending.',
         details: [
-            'Built a complete financial system that tracks the company budget as it happens.',
-            'Added an AI scanner that can read and organize messy invoices automatically.',
-            'Set up instant alerts so the finance team always knows if someone is overspending.'
+            'Built a full-cycle budget tracking application backed by Flask and MySQL.',
+            'Integrated an AI OCR parser to extract line items and totals from uploaded invoices.',
+            'Added real-time budget comparison checks that flag overages for the finance team.'
         ]
     },
     {
         title: 'Payroll Processing System',
-        tech: ['Python', 'MySQL', 'Automation', 'Flask'],
+        tech: ['Python', 'MySQL', 'Flask', 'Automation'],
         image: '/project_payroll.png',
-        desc: 'An automated platform that takes the headache out of calculating paychecks and taxes.',
+        desc: 'Automated payroll platform calculating base pay, attendance deductions, overtime rules, and PPh 21 tax compliance.',
         details: [
-            'Wrote a system that automatically calculates base pay, sick days, and tricky overtime rules.',
-            'Baked in local tax laws (PPh 21) so the company is always compliant.',
-            'Made payday a lot less stressful (and much more accurate) for the finance team.'
+            'Automated base salary, attendance deductions, and multi-tier overtime calculations.',
+            'Implemented Indonesian PPh 21 tax calculation modules to keep payroll compliant.',
+            'Reduced manual spreadsheet work and calculation errors during monthly payroll runs.'
         ]
     },
     {
         title: 'AI Location Credit Scoring',
-        tech: ['Python', 'Faker', 'PyCaret', 'Django'],
+        tech: ['Python', 'Faker', 'PyCaret', 'Django', 'Tableau'],
         image: '/project_credit_score.png',
-        desc: 'A predictive model that figures out credit risk based on where people go.',
+        desc: 'Credit risk model predicting default likelihood from user movement patterns and location stability metrics.',
         details: [
-            'Built an AI model that predicts credit risk by looking at how people move around and how stable their location is.',
-            'Pulled in data from GPS, social media, and cell towers to get a full picture of risk.',
-            'Created cool interactive maps in Tableau to show exactly what the AI was thinking.',
-            'Wrapped it all up in a clean API so the frontend team could easily plug it into their app.'
+            'Developed a credit scoring model reaching 96% accuracy using geolocation and movement stability features.',
+            'Combined GPS, social, and cell-tower signals to represent behavioral stability.',
+            'Built interactive Tableau maps to explain feature patterns to business stakeholders.',
+            'Served predictions through a Django API for frontend integration.'
         ]
     },
     {
         title: 'FAQ RAG Chatbot',
-        tech: ['DeepSeek', 'Ollama', 'LangChain', 'Docker', 'Streamlit'],
+        tech: ['DeepSeek', 'Ollama', 'LangChain', 'FAISS', 'Docker', 'Streamlit'],
         image: '/project-nawa.jpeg',
-        desc: 'A super-smart chatbot that actually knows the answers to company FAQs.',
+        desc: 'Local-embedding FAQ chatbot using Ollama, FAISS, and DeepSeek for direct question answering.',
         details: [
-            'Built a chatbot that actually gives helpful answers to user questions instead of just linking to a page.',
-            'Used local AI models (Ollama) and vector search so the bot actually understands what the user is asking.',
-            'Packed the whole thing into a Docker container so it can be deployed anywhere in seconds.'
+            'Built a RAG chatbot that answers company FAQ queries directly from indexed documentation.',
+            'Combined Ollama embedding models with local FAISS vector search for fast retrieval.',
+            'Packaged the full Streamlit and LangChain stack in Docker for repeatable deployment.'
         ]
     },
     {
         title: 'Recraftify - Waste AI',
-        tech: ['TensorFlow', 'Flask', 'MobileNetV2'],
+        tech: ['TensorFlow', 'MobileNetV2', 'Flask', 'Python'],
         image: '/project-re.jpeg',
-        desc: 'An image recognition app that tells you exactly how to recycle your trash.',
+        desc: 'Multi-class waste classification model (95% accuracy) trained on 23,000+ labeled images for the Recraftify app.',
         details: [
-            'Led the AI development for the Recraftify mobile app, building a model that can recognize different types of trash.',
-            'Spent hours manually labeling over 23,000 photos of garbage to train the AI (it was worth it).',
-            'Hit 95% accuracy by using Transfer Learning with MobileNetV2.',
-            'Deployed the AI as a fast REST API so the app gets answers instantly.'
+            'Led model development for the Recraftify mobile app to classify household waste categories.',
+            'Collected and manually labeled a custom dataset of over 23,000 waste images.',
+            'Fine-tuned a MobileNetV2 model in TensorFlow, achieving 95% classification accuracy.',
+            'Deployed the trained model behind a Flask REST API for real-time mobile inference.'
         ]
     },
     {
         title: 'WhatsApp RAG Bot',
-        tech: ['Twilio', 'OpenAI', 'AWS', 'Flask'],
+        tech: ['Twilio', 'OpenAI', 'LangChain', 'FAISS', 'AWS', 'Flask'],
         image: '/project-warag.jpeg',
-        desc: 'A WhatsApp bot that reads PDFs and chats with customers in real-time.',
+        desc: 'Real-time WhatsApp customer support bot that retrieves answers from company PDFs via Twilio and OpenAI.',
         details: [
-            'Hooked up a custom AI chatbot straight to WhatsApp using Twilio and OpenAI.',
-            'Taught the bot how to read company PDFs so it can answer customer questions automatically.',
-            'Hosted everything on AWS so it runs 24/7 without a hitch.'
+            'Connected a PDF RAG pipeline directly to WhatsApp using Twilio webhooks and the OpenAI API.',
+            'Indexed PDF documents with FAISS for rapid retrieval during live customer chats.',
+            'Hosted the Flask backend on AWS for continuous 24/7 operation.'
         ]
     },
     {
         title: 'Sentiment Analysis',
-        tech: ['TensorFlow', 'LSTM', 'Regex', 'Python'],
+        tech: ['TensorFlow', 'LSTM', 'Regex', 'Scikit-learn', 'Python'],
         image: '/project_sentiment.png',
-        desc: 'An AI tool that reads tweets and figures out if customers are happy or angry.',
+        desc: 'LSTM text classifier reaching 92% accuracy on cellular service provider customer tweets.',
         details: [
-            'Analyzed a massive pile of customer tweets about phone companies.',
-            'Built an AI that sorts the tweets into "Positive" and "Negative" piles to see what makes customers happy (or mad).',
-            'Got the AI (an LSTM model) to guess correctly 92% of the time.'
+            'Cleaned and preprocessed customer tweet datasets covering cellular service providers.',
+            'Trained a TensorFlow LSTM classifier to separate positive and negative feedback automatically.',
+            'Achieved 92% accuracy to surface customer satisfaction trends without manual tagging.'
         ]
     },
     {
         title: 'Coursera Analysis',
-        tech: ['Scrapy', 'DeepSeek', 'NLTK'],
+        tech: ['Scrapy', 'DeepSeek', 'NLTK', 'Scikit-learn', 'SciPy'],
         image: '/project_coursera.png',
-        desc: 'A deep dive into thousands of Coursera reviews to see what students really think.',
+        desc: 'End-to-end service quality study classifying 1,308 Coursera reviews into SERVQUAL dimensions and sentiment.',
         details: [
-            'Scraped and analyzed over 1,300 reviews from Coursera to see how good their platform actually is.',
-            'Used large language models to read the reviews and categorize them into specific service quality metrics.',
-            'Crunched the numbers using logistic regression to prove the findings statistically.'
+            'Scraped and analyzed 1,308 Coursera user reviews to evaluate platform service quality.',
+            'Used DeepSeek LLM workflows to map qualitative feedback into 5 SERVQUAL dimensions and 3 sentiment classes.',
+            'Validated the statistical relationship using Multinomial Logistic Regression.'
         ]
     }
 ];
 
 const ProjectModal = ({ project, onClose }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const dialogRef = useRef(null);
 
-    if (!project) return null;
+    useEffect(() => {
+        document.body.style.overflow = 'hidden';
+        const release = trapFocus(dialogRef.current, onClose);
+        return () => {
+            release();
+            document.body.style.overflow = '';
+        };
+    }, [onClose]);
 
-    // Normalize images: use project.images array if available, otherwise fallback to single project.image
     const images = project.images || (project.image ? [project.image] : []);
 
     const nextImage = (e) => {
@@ -162,130 +170,132 @@ const ProjectModal = ({ project, onClose }) => {
     };
 
     return (
-        <div style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            backdropFilter: 'blur(5px)',
-            zIndex: 2000,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: '20px'
-        }} onClick={onClose}>
+        <div className="modal-backdrop" onClick={onClose}>
             <div
-                className="glass-card"
-                style={{
-                    maxWidth: '600px',
-                    width: '100%',
-                    maxHeight: '90vh',
-                    overflowY: 'auto',
-                    position: 'relative',
-                    padding: '2rem',
-                    background: '#ffffff', // Enhance readability for modal
-                    boxShadow: '0 4px 20px rgba(0,0,0,0.1)'
-                }}
-                onClick={e => e.stopPropagation()}
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="project-modal-title"
+                className="modal-panel"
+                style={{ maxWidth: '640px' }}
+                onClick={(e) => e.stopPropagation()}
             >
-                <button
-                    onClick={onClose}
+                <div
                     style={{
-                        position: 'absolute',
-                        top: '1rem',
-                        right: '1rem',
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--text-secondary)',
-                        cursor: 'pointer',
-                        fontSize: '1.5rem',
-                        zIndex: 10
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                        gap: '1rem',
+                        marginBottom: '1.25rem',
                     }}
                 >
-                    <TbX />
-                </button>
+                    <h3
+                        id="project-modal-title"
+                        style={{ fontSize: 'clamp(1.4rem, 3.5vw, 1.8rem)', fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.2 }}
+                    >
+                        {project.title}
+                    </h3>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="modal-icon-btn"
+                        aria-label="Close project details"
+                        style={{ flexShrink: 0 }}
+                    >
+                        <TbX size={20} aria-hidden="true" />
+                    </button>
+                </div>
 
                 {images.length > 0 && (
-                    <div style={{
-                        width: '100%',
-                        height: '250px',
-                        marginBottom: '1.5rem',
-                        borderRadius: '12px',
-                        overflow: 'hidden',
-                        border: '1px solid var(--border-subtle)',
-                        position: 'relative'
-                    }}>
+                    <div
+                        style={{
+                            width: '100%',
+                            aspectRatio: '16 / 10',
+                            marginBottom: '1.5rem',
+                            borderRadius: 'var(--radius-input)',
+                            overflow: 'hidden',
+                            border: '1px solid var(--border-subtle)',
+                            position: 'relative',
+                            backgroundColor: 'var(--surface-elevated)',
+                        }}
+                    >
                         <img
                             src={images[currentImageIndex]}
-                            alt={`${project.title} screenshot ${currentImageIndex + 1}`}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            alt={`${project.title} screenshot ${currentImageIndex + 1} of ${images.length}`}
+                            width={640}
+                            height={400}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                         />
 
-                        {/* Navigation Arrows */}
                         {images.length > 1 && (
                             <>
                                 <button
+                                    type="button"
                                     onClick={prevImage}
+                                    aria-label="Previous screenshot"
                                     style={{
                                         position: 'absolute',
                                         left: '10px',
                                         top: '50%',
                                         transform: 'translateY(-50%)',
-                                        background: 'rgba(0,0,0,0.5)',
-                                        color: 'white',
-                                        border: 'none',
+                                        background: 'rgba(18, 18, 18, 0.78)',
+                                        color: '#f8f7f4',
+                                        border: '1px solid rgba(248, 247, 244, 0.35)',
                                         borderRadius: '50%',
-                                        width: '30px',
-                                        height: '30px',
-                                        cursor: 'pointer',
+                                        width: '44px',
+                                        height: '44px',
                                         display: 'flex',
                                         alignItems: 'center',
-                                        justifyContent: 'center'
+                                        justifyContent: 'center',
                                     }}
                                 >
-                                    ‹
+                                    <TbChevronLeft size={22} aria-hidden="true" />
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={nextImage}
+                                    aria-label="Next screenshot"
                                     style={{
                                         position: 'absolute',
                                         right: '10px',
                                         top: '50%',
                                         transform: 'translateY(-50%)',
-                                        background: 'rgba(0,0,0,0.5)',
-                                        color: 'white',
-                                        border: 'none',
+                                        background: 'rgba(18, 18, 18, 0.78)',
+                                        color: '#f8f7f4',
+                                        border: '1px solid rgba(248, 247, 244, 0.35)',
                                         borderRadius: '50%',
-                                        width: '30px',
-                                        height: '30px',
-                                        cursor: 'pointer',
+                                        width: '44px',
+                                        height: '44px',
                                         display: 'flex',
                                         alignItems: 'center',
-                                        justifyContent: 'center'
+                                        justifyContent: 'center',
                                     }}
                                 >
-                                    ›
+                                    <TbChevronRight size={22} aria-hidden="true" />
                                 </button>
-                                {/* Dots/Indicators */}
-                                <div style={{
-                                    position: 'absolute',
-                                    bottom: '10px',
-                                    left: '50%',
-                                    transform: 'translateX(-50%)',
-                                    display: 'flex',
-                                    gap: '6px'
-                                }}>
+                                <div
+                                    aria-hidden="true"
+                                    style={{
+                                        position: 'absolute',
+                                        bottom: '10px',
+                                        left: '50%',
+                                        transform: 'translateX(-50%)',
+                                        display: 'flex',
+                                        gap: '8px',
+                                        padding: '4px 10px',
+                                        borderRadius: 'var(--radius-pill)',
+                                        backgroundColor: 'rgba(18, 18, 18, 0.65)',
+                                    }}
+                                >
                                     {images.map((_, idx) => (
-                                        <div
+                                        <span
                                             key={idx}
                                             style={{
-                                                width: '6px',
-                                                height: '6px',
+                                                width: '8px',
+                                                height: '8px',
                                                 borderRadius: '50%',
-                                                backgroundColor: idx === currentImageIndex ? 'var(--accent-color)' : 'white',
-                                                opacity: idx === currentImageIndex ? 1 : 0.5
+                                                backgroundColor: idx === currentImageIndex ? 'var(--accent-color)' : '#f8f7f4',
+                                                opacity: idx === currentImageIndex ? 1 : 0.45,
                                             }}
                                         />
                                     ))}
@@ -295,38 +305,26 @@ const ProjectModal = ({ project, onClose }) => {
                     </div>
                 )}
 
-                <h3 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '1rem', paddingRight: '2rem' }}>
-                    {project.title}
-                </h3>
-
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.5rem' }}>
-                    {project.tech.map((t, i) => (
-                        <span key={i} style={{
-                            fontSize: '0.8rem',
-                            fontWeight: 600,
-                            padding: '4px 12px',
-                            borderRadius: '20px',
-                            background: 'var(--bg-color)',
-                            color: 'var(--text-primary)',
-                            border: '1px solid var(--text-primary)'
-                        }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.25rem' }}>
+                    {project.tech.map((t) => (
+                        <span key={t} className="skill-chip" style={{ fontSize: '0.82rem', padding: '4px 10px' }}>
                             {t}
                         </span>
                     ))}
                 </div>
 
-                <p style={{ color: 'var(--text-primary)', marginBottom: '1.5rem', fontSize: '1.1rem', lineHeight: 1.6 }}>
+                <p style={{ color: 'var(--text-primary)', marginBottom: '1.5rem', fontSize: '1.05rem', lineHeight: 1.65 }}>
                     {project.desc}
                 </p>
 
-                <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '1.5rem' }}>
-                    <h4 style={{ color: 'var(--text-primary)', marginBottom: '1rem', fontSize: '1.2rem' }}>Key Highlights</h4>
-                    <ul style={{ listStyleType: 'disc', paddingLeft: '1.5rem', color: 'var(--text-secondary)' }}>
-                        {Array.isArray(project.details) ? project.details.map((detail, i) => (
-                            <li key={i} style={{ marginBottom: '0.8rem' }}>{detail}</li>
-                        )) : (
-                            <li>{project.details}</li>
-                        )}
+                <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '1.25rem' }}>
+                    <h4 style={{ color: 'var(--text-primary)', marginBottom: '0.85rem', fontSize: '1.1rem', fontWeight: 800 }}>
+                        Key highlights
+                    </h4>
+                    <ul style={{ listStyleType: 'disc', paddingLeft: '1.35rem', color: 'var(--text-secondary)', lineHeight: 1.65 }}>
+                        {project.details.map((detail, i) => (
+                            <li key={i} style={{ marginBottom: '0.65rem' }}>{detail}</li>
+                        ))}
                     </ul>
                 </div>
             </div>
@@ -339,100 +337,102 @@ const Projects = () => {
 
     return (
         <section id="projects" className="section-padding" style={{ backgroundColor: 'var(--bg-color)' }}>
-            
-            <div style={{ marginBottom: '4rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div style={{ marginBottom: '3.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <h2 className="text-huge" style={{ textAlign: 'center', marginBottom: '1rem' }}>
-                    visual <br/> <span style={{ color: 'var(--accent-color)' }}>portfolio.</span>
+                    visual <br /> <span style={{ color: 'var(--accent-text)' }}>portfolio.</span>
                 </h2>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '1.2rem', maxWidth: '500px', textAlign: 'center' }}>
-                    A curated selection of my data pipelines, AI models, and automation workflows.
+                <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem', maxWidth: '520px', textAlign: 'center' }}>
+                    Selected data pipelines, AI models, and automation systems. Select any project for full details.
                 </p>
             </div>
 
-            <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))',
-                gap: '4rem',
-                alignItems: 'start'
-            }}>
-                {projects.map((proj, index) => (
-                    <RevealOnScroll key={index} delay={(index % 2) * 0.1}>
-                        <div 
-                            onClick={() => setSelectedProject(proj)}
-                            className={index % 2 !== 0 ? 'project-card-stagger' : ''}
-                            style={{ 
-                                display: 'flex', 
-                                flexDirection: 'column', 
-                                height: '100%',
-                                cursor: 'pointer',
-                                transition: 'transform 0.4s ease'
-                            }}
-                            onMouseEnter={(e) => {
-                                e.currentTarget.style.transform = 'translateY(-10px)';
-                                const img = e.currentTarget.querySelector('img');
-                                if (img) img.style.filter = 'grayscale(0%)';
-                            }}
-                            onMouseLeave={(e) => {
-                                e.currentTarget.style.transform = 'translateY(0)';
-                                const img = e.currentTarget.querySelector('img');
-                                if (img) img.style.filter = 'grayscale(80%)';
-                            }}
+            <div className="projects-grid">
+                {projects.map((proj, index) => {
+                    const thumbSrc = proj.images ? proj.images[0] : proj.image;
+                    const isFeatured = Boolean(proj.featured);
+                    return (
+                        <div
+                            key={proj.title}
+                            className={isFeatured ? 'project-card-featured' : undefined}
                         >
-                            <div style={{ display: 'flex', alignItems: 'baseline', gap: '1rem', marginBottom: '1rem' }}>
-                                <span className="serif-text" style={{ fontSize: '3.5rem', color: 'var(--text-primary)', opacity: 0.2, lineHeight: 1 }}>
-                                    {String(index + 1).padStart(2, '0')}
-                                </span>
-                                <h3 style={{ fontSize: '1.8rem', fontWeight: 800, lineHeight: 1.1 }}>
-                                    {proj.title}
-                                </h3>
-                            </div>
-                            
-                            {(proj.image || (proj.images && proj.images.length > 0)) ? (
-                                <div className="artsy-shape-1" style={{ width: '100%', height: '280px', marginBottom: '1.5rem', backgroundColor: '#e0e0e0', overflow: 'hidden' }}>
-                                    <img 
-                                        src={proj.images ? proj.images[0] : proj.image} 
-                                        alt={proj.title} 
-                                        style={{ 
-                                            width: '100%', 
-                                            height: '100%', 
-                                            objectFit: 'cover', 
-                                            filter: 'grayscale(80%)',
-                                            transition: 'filter 0.5s ease'
-                                        }} 
-                                    />
-                                </div>
-                            ) : (
-                                <ProjectVisual 
-                                    variant={index % 3 === 0 ? 'pipeline' : index % 3 === 1 ? 'nodes' : 'terminal'} 
-                                    title={proj.title} 
-                                />
-                            )}
+                            <RevealOnScroll delay={Math.min((index % 3) * 0.06, 0.12)}>
+                                <article style={{ height: '100%' }}>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedProject(proj)}
+                                    className="project-card-btn"
+                                    aria-label={`View details for ${proj.title}`}
+                                >
+                                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.85rem', marginBottom: '0.9rem' }}>
+                                        <span
+                                            aria-hidden="true"
+                                            className="serif-text"
+                                            style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', color: 'var(--text-muted)', lineHeight: 1 }}
+                                        >
+                                            {String(index + 1).padStart(2, '0')}
+                                        </span>
+                                        <h3 style={{ fontSize: isFeatured ? 'clamp(1.5rem, 3vw, 2rem)' : '1.45rem', fontWeight: 800, lineHeight: 1.15 }}>
+                                            {proj.title}
+                                        </h3>
+                                    </div>
 
-                            <p style={{ color: 'var(--text-secondary)', flexGrow: 1, marginBottom: '1.5rem', fontSize: '1.1rem', lineHeight: 1.6 }}>
-                                {proj.desc}
-                            </p>
-                            
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: 'auto' }}>
-                                {proj.tech.slice(0, 4).map((t, i) => (
-                                    <span key={i} style={{
-                                        fontSize: '0.8rem',
-                                        fontWeight: 700,
-                                        textTransform: 'uppercase',
-                                        letterSpacing: '1px',
-                                        color: 'var(--text-primary)'
-                                    }}>
-                                        {t}{i < Math.min(proj.tech.length, 4) - 1 ? ' • ' : ''}
-                                    </span>
-                                ))}
-                                {proj.tech.length > 4 && <span style={{ fontSize: '0.8rem', fontWeight: 700 }}> • MORE</span>}
-                            </div>
+                                    <div
+                                        className="artsy-shape-1"
+                                        style={{
+                                            width: '100%',
+                                            aspectRatio: isFeatured ? '16 / 9' : '4 / 3',
+                                            marginBottom: '1.25rem',
+                                            backgroundColor: 'var(--surface-elevated)',
+                                            border: '1px solid var(--border-subtle)',
+                                        }}
+                                    >
+                                        <img
+                                            src={thumbSrc}
+                                            alt={proj.title}
+                                            width={isFeatured ? 800 : 480}
+                                            height={isFeatured ? 450 : 360}
+                                            loading="lazy"
+                                            className="project-thumb"
+                                        />
+                                    </div>
+
+                                    <p style={{ color: 'var(--text-secondary)', flexGrow: 1, marginBottom: '1.1rem', fontSize: '1rem', lineHeight: 1.6 }}>
+                                        {proj.desc}
+                                    </p>
+
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: 'auto' }}>
+                                        {proj.tech.slice(0, 4).map((t) => (
+                                            <span key={t} className="skill-chip" style={{ fontSize: '0.78rem', padding: '4px 9px' }}>
+                                                {t}
+                                            </span>
+                                        ))}
+                                        {proj.tech.length > 4 && (
+                                            <span
+                                                style={{
+                                                    fontSize: '0.78rem',
+                                                    fontWeight: 700,
+                                                    color: 'var(--accent-text)',
+                                                    padding: '4px 6px',
+                                                }}
+                                            >
+                                                +{proj.tech.length - 4} more
+                                            </span>
+                                        )}
+                                    </div>
+                                </button>
+                                </article>
+                            </RevealOnScroll>
                         </div>
-                    </RevealOnScroll>
-                ))}
+                    );
+                })}
             </div>
 
             {selectedProject && (
-                <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+                <ProjectModal
+                    key={selectedProject.title}
+                    project={selectedProject}
+                    onClose={() => setSelectedProject(null)}
+                />
             )}
         </section>
     );

@@ -2,35 +2,69 @@ import React from 'react';
 
 const Contact = () => {
     return (
-        <section id="contact" className="section-padding" style={{ paddingBottom: '6rem' }}>
-            <div style={{ 
-                textAlign: 'center', 
-                maxWidth: '900px', 
-                margin: '0 auto', 
-                padding: '5rem 0', 
-                borderTop: '4px solid var(--text-primary)', 
-                borderBottom: '4px solid var(--text-primary)' 
-            }}>
-                <h2 className="text-huge" style={{ marginBottom: '2.5rem', lineHeight: 1 }}>
-                    let's <br/><span className="serif-text" style={{ color: 'var(--accent-color)' }}>connect.</span>
+        <section id="contact" className="section-padding" style={{ paddingBottom: '5rem' }}>
+            <div
+                style={{
+                    textAlign: 'center',
+                    maxWidth: '900px',
+                    margin: '0 auto',
+                    padding: 'clamp(2.5rem, 6vw, 4.5rem) 0',
+                    borderTop: '4px solid var(--border-strong)',
+                    borderBottom: '4px solid var(--border-strong)',
+                }}
+            >
+                <h2 className="text-huge" style={{ marginBottom: '2rem', lineHeight: 0.95 }}>
+                    let&apos;s <br />
+                    <span className="serif-text" style={{ color: 'var(--accent-text)' }}>
+                        connect.
+                    </span>
                 </h2>
-                <p style={{ color: 'var(--text-secondary)', marginBottom: '3.5rem', fontSize: '1.25rem', lineHeight: 1.6 }}>
-                    Let's connect! If you are looking for a Data Engineer, AI Engineer, or Data Scientist with a passion for building intelligent infrastructure—or if you have exciting projects to collaborate on—please don't hesitate to reach out.
+                <p
+                    style={{
+                        color: 'var(--text-secondary)',
+                        marginBottom: '2.75rem',
+                        fontSize: 'clamp(1.05rem, 2.2vw, 1.2rem)',
+                        lineHeight: 1.65,
+                        maxWidth: '640px',
+                        marginLeft: 'auto',
+                        marginRight: 'auto',
+                    }}
+                >
+                    Looking for a Data Engineer, AI Engineer, or Data Scientist, or have a project you want to collaborate on? Send me an email or reach out below.
                 </p>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem', alignItems: 'center' }}>
-                    <a href="mailto:khansatsabita17@gmail.com" className="btn-primary" style={{ fontSize: '1.2rem', padding: '18px 48px' }}>
-                        Email Me
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', alignItems: 'center' }}>
+                    <a
+                        href="mailto:khansatsabita17@gmail.com"
+                        className="btn-primary"
+                        style={{ fontSize: '1.1rem', padding: '16px 44px' }}
+                    >
+                        Email me
                     </a>
 
-                    <div style={{ display: 'flex', gap: '3rem', marginTop: '1rem', fontSize: '1.1rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '2px' }}>
-                        <a href="https://linkedin.com/in/khansatsbta" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-primary)', transition: 'color 0.3s' }} onMouseEnter={e => e.target.style.color='var(--accent-color)'} onMouseLeave={e => e.target.style.color='var(--text-primary)'}>
+                    <div className="contact-social-links">
+                        <a
+                            href="https://linkedin.com/in/khansatsbta"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="contact-social-link"
+                        >
                             LinkedIn
                         </a>
-                        <a href="https://github.com/khansatsbta" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-primary)', transition: 'color 0.3s' }} onMouseEnter={e => e.target.style.color='var(--accent-color)'} onMouseLeave={e => e.target.style.color='var(--text-primary)'}>
+                        <a
+                            href="https://github.com/khansatsbta"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="contact-social-link"
+                        >
                             GitHub
                         </a>
-                        <a href="https://gitlab.com/khansatsbta" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-primary)', transition: 'color 0.3s' }} onMouseEnter={e => e.target.style.color='var(--accent-color)'} onMouseLeave={e => e.target.style.color='var(--text-primary)'}>
+                        <a
+                            href="https://gitlab.com/khansatsbta"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="contact-social-link"
+                        >
                             GitLab
                         </a>
                     </div>

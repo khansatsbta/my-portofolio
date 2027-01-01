@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TbArrowUpRight, TbCheck } from 'react-icons/tb';
+import { trapFocus } from '../utils/focusTrap';
 
 const STORAGE_KEY = 'khansa_portfolio_survey_v1';
 
@@ -46,14 +47,14 @@ const ViewerSurveyModal = () => {
     const [otherText, setOtherText] = useState('');
     const [error, setError] = useState('');
     const [submitting, setSubmitting] = useState(false);
+    const dialogRef = useRef(null);
 
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
+        if (!isOpen) return undefined;
+        document.body.style.overflow = 'hidden';
+        const release = trapFocus(dialogRef.current, null);
         return () => {
+            release();
             document.body.style.overflow = '';
         };
     }, [isOpen]);
@@ -87,7 +88,7 @@ const ViewerSurveyModal = () => {
                 body: JSON.stringify(payload),
             });
         } catch {
-            // Unlock portfolio even if network request is blocked
+            // Unlock portfolio even if network request fails.
         }
 
         try {
@@ -99,7 +100,7 @@ const ViewerSurveyModal = () => {
                 })
             );
         } catch {
-            // Ignore storage quota errors
+            // Ignore storage quota errors.
         }
 
         setSubmitting(false);
@@ -107,60 +108,23 @@ const ViewerSurveyModal = () => {
     };
 
     return (
-        <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="viewer-survey-title"
-            style={{
-                position: 'fixed',
-                inset: 0,
-                zIndex: 3000,
-                backgroundColor: 'rgba(18, 18, 18, 0.78)',
-                backdropFilter: 'blur(6px)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '1.25rem',
-                overflowY: 'auto',
-            }}
-        >
+        <div className="modal-backdrop">
             <form
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="viewer-survey-title"
                 onSubmit={handleSubmit}
-                style={{
-                    width: '100%',
-                    maxWidth: '540px',
-                    backgroundColor: 'var(--bg-color)',
-                    color: 'var(--text-primary)',
-                    border: '2px solid var(--text-primary)',
-                    borderRadius: '28px',
-                    padding: 'clamp(1.5rem, 4vw, 2.5rem)',
-                    boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)',
-                }}
+                className="modal-panel"
+                style={{ maxWidth: '540px' }}
             >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem' }}>
-                    <span
-                        style={{
-                            fontSize: '0.75rem',
-                            fontWeight: 800,
-                            textTransform: 'uppercase',
-                            letterSpacing: '1.5px',
-                            backgroundColor: 'var(--accent-color)',
-                            color: 'var(--text-primary)',
-                            padding: '4px 10px',
-                            borderRadius: '100px',
-                        }}
-                    >
-                        Quick Check-in • Required
-                    </span>
-                </div>
-
                 <h2
                     id="viewer-survey-title"
                     style={{
-                        fontSize: 'clamp(1.85rem, 4vw, 2.5rem)',
+                        fontSize: 'clamp(1.75rem, 4vw, 2.35rem)',
                         fontWeight: 900,
                         lineHeight: 1.05,
-                        marginBottom: '0.5rem',
+                        marginBottom: '0.6rem',
                     }}
                 >
                     where do you{' '}
@@ -170,17 +134,18 @@ const ViewerSurveyModal = () => {
                     from?
                 </h2>
 
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.98rem', marginBottom: '1.5rem' }}>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', marginBottom: '1.25rem' }}>
                     Before exploring my portfolio, let me know how you found this link.
                 </p>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.25rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginBottom: '1.25rem' }}>
                     {SURVEY_OPTIONS.map((option) => {
                         const isSelected = selected === option.id;
                         return (
                             <button
                                 key={option.id}
                                 type="button"
+                                aria-pressed={isSelected}
                                 onClick={() => {
                                     setSelected(option.id);
                                     setError('');
@@ -189,29 +154,29 @@ const ViewerSurveyModal = () => {
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
+                                    gap: '1rem',
                                     width: '100%',
+                                    minHeight: '56px',
                                     textAlign: 'left',
-                                    padding: '0.9rem 1.15rem',
-                                    borderRadius: '16px',
+                                    padding: '0.85rem 1.1rem',
+                                    borderRadius: 'var(--radius-input)',
                                     border: isSelected
-                                        ? '2px solid var(--text-primary)'
+                                        ? '2px solid var(--border-strong)'
                                         : '1px solid var(--border-subtle)',
-                                    backgroundColor: isSelected ? 'var(--accent-color)' : '#ffffff',
-                                    color: 'var(--text-primary)',
-                                    cursor: 'pointer',
-                                    transition: 'all 0.2s ease',
+                                    backgroundColor: isSelected ? 'var(--accent-color)' : 'var(--bg-color)',
+                                    color: isSelected ? 'var(--accent-ink)' : 'var(--text-primary)',
+                                    transition: 'background-color 0.2s ease, border-color 0.2s ease',
                                     fontFamily: 'inherit',
                                 }}
                             >
-                                <div>
-                                    <div style={{ fontWeight: 800, fontSize: '1rem', lineHeight: 1.2 }}>
+                                <div style={{ minWidth: 0 }}>
+                                    <div style={{ fontWeight: 800, fontSize: '1rem', lineHeight: 1.25 }}>
                                         {option.label}
                                     </div>
                                     <div
                                         style={{
-                                            fontSize: '0.82rem',
-                                            color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)',
-                                            opacity: isSelected ? 0.85 : 1,
+                                            fontSize: '0.875rem',
+                                            color: isSelected ? 'var(--accent-ink)' : 'var(--text-secondary)',
                                             marginTop: '2px',
                                         }}
                                     >
@@ -219,22 +184,25 @@ const ViewerSurveyModal = () => {
                                     </div>
                                 </div>
 
-                                <div
+                                <span
+                                    aria-hidden="true"
                                     style={{
-                                        width: '26px',
-                                        height: '26px',
+                                        width: '24px',
+                                        height: '24px',
                                         borderRadius: '50%',
-                                        border: '2px solid var(--text-primary)',
-                                        backgroundColor: isSelected ? 'var(--text-primary)' : 'transparent',
-                                        color: 'var(--bg-color)',
+                                        border: isSelected
+                                            ? '2px solid var(--accent-ink)'
+                                            : '2px solid var(--text-primary)',
+                                        backgroundColor: isSelected ? 'var(--accent-ink)' : 'transparent',
+                                        color: '#f8f7f4',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         flexShrink: 0,
                                     }}
                                 >
-                                    {isSelected && <TbCheck size={16} />}
-                                </div>
+                                    {isSelected && <TbCheck size={15} />}
+                                </span>
                             </button>
                         );
                     })}
@@ -246,14 +214,12 @@ const ViewerSurveyModal = () => {
                             htmlFor="survey-other-input"
                             style={{
                                 display: 'block',
-                                fontSize: '0.82rem',
+                                fontSize: '0.9rem',
                                 fontWeight: 700,
-                                textTransform: 'uppercase',
-                                letterSpacing: '1px',
                                 marginBottom: '0.4rem',
                             }}
                         >
-                            Please specify
+                            Where did you find this link?
                         </label>
                         <input
                             id="survey-other-input"
@@ -264,19 +230,8 @@ const ViewerSurveyModal = () => {
                                 setOtherText(e.target.value);
                                 setError('');
                             }}
-                            placeholder="e.g. Google search, Medium, Instagram..."
-                            autoFocus
-                            style={{
-                                width: '100%',
-                                padding: '0.85rem 1rem',
-                                borderRadius: '12px',
-                                border: '1.5px solid var(--text-primary)',
-                                backgroundColor: '#ffffff',
-                                color: 'var(--text-primary)',
-                                fontSize: '0.95rem',
-                                fontFamily: 'inherit',
-                                outline: 'none',
-                            }}
+                            placeholder="Google search, Medium, Instagram..."
+                            className="form-input"
                         />
                     </div>
                 )}
@@ -285,8 +240,8 @@ const ViewerSurveyModal = () => {
                     <p
                         role="alert"
                         style={{
-                            color: '#b91c1c',
-                            fontSize: '0.88rem',
+                            color: 'var(--error-text)',
+                            fontSize: '0.9rem',
                             fontWeight: 600,
                             marginBottom: '1rem',
                         }}
@@ -301,13 +256,11 @@ const ViewerSurveyModal = () => {
                     className="btn-primary"
                     style={{
                         width: '100%',
-                        padding: '1rem 1.5rem',
-                        fontSize: '1rem',
                         opacity: submitting ? 0.7 : 1,
                     }}
                 >
-                    <span>{submitting ? 'Entering Portfolio...' : 'Continue to Portfolio'}</span>
-                    <TbArrowUpRight size={20} />
+                    <span>{submitting ? 'Entering portfolio...' : 'Continue to portfolio'}</span>
+                    <TbArrowUpRight size={20} aria-hidden="true" />
                 </button>
             </form>
         </div>
@@ -315,4 +268,3 @@ const ViewerSurveyModal = () => {
 };
 
 export default ViewerSurveyModal;
-
